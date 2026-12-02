@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: pipa-de-rua-salas
+    runtime: node
+    branch: salas
+    plan: free
+    buildCommand: node --check server.mjs
+    startCommand: node server.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: SITE_ORIGIN
+        value: https://otnielgusta.github.io
