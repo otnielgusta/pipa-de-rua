@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#192522" />
+    <title>Pipa de Rua · Laboratório de voo</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fb763f' d='M12 1 23 9 12 23 1 9Z'/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="/pipa-de-rua/assets/index-D7yij1sT.js"></script>
+    <link rel="stylesheet" crossorigin href="/pipa-de-rua/assets/index-BjRDPVnP.css">
+  </head>
+  <body>
+    <header>
+      <div class="brand"><i class="diamond"></i>PIPA DE RUA</div>
+      <span class="divider"></span><span class="lab">Laboratório de voo</span>
+      <div class="actions">
+        <button id="onlineOpen">Jogar com amigo</button>
+        <button id="workshopOpen">Oficina</button>
+        <button id="explore">Explorar bairro</button>
+        <button id="duelMode" aria-pressed="false">Disputar com NPC</button>
+        <button id="help" aria-expanded="false">? <span>Controles</span></button
+        ><button id="reset" title="Reiniciar voo">
+          ↻ <span>Reiniciar</span>
+        </button>
+      </div>
+    </header>
+    <main>
+      <canvas aria-label="Campo de voo 3D" tabindex="0"></canvas>
+      <div class="location">
+        <small><i></i> <span id="place">Campinho da Várzea</span></small>
+        <h1>Voo livre</h1>
+        <p id="duelHint" hidden></p>
+        <div id="roomStatus" hidden aria-live="polite"></div>
+        <p id="walkHint" hidden>WASD para andar · Shift para correr · E para empinar aqui</p>
+      </div>
+      <div class="tools">
+        <button id="streetCam" hidden>Ver caminho · B</button>
+        <button id="camera">◉ &nbsp; <span>Acompanhar pipa</span></button
+        ><button id="settings" aria-expanded="false">☷ &nbsp; Ajustes</button>
+      </div>
+      <section id="panel" hidden>
+        <h2>Ajustes de voo</h2>
+        <label
+          >Vento a 10 m <output id="speedLabel">6 m/s</output
+          ><input
+            id="wind"
+            type="range"
+            min="0"
+            max="12"
+            step=".5"
+            value="6" /></label
+        ><label><input type="checkbox" id="gust" checked /> Rajadas</label
+        ><label><input type="checkbox" id="vectors" /> Vetores de força</label
+        ><small id="legend" hidden
+          >Amarelo · vento / Azul · sustentação / Vermelho · arrasto / Roxo ·
+          tração / Verde · peso</small
+        >
+        <div id="diag"></div>
+      </section>
+      <section id="keys" hidden>
+        <h2>Controles de voo</h2>
+        <p>Botão esquerdo / direito <b>Puxar / soltar</b></p>
+        <p>Arrastar com o esquerdo <b>Mover a mão na linha</b></p>
+        <p>Diagonal para baixo <b>Puxar para o corpo e para o lado</b></p>
+        <p>Espaço ou clique curto <b>Puxão curto</b></p>
+        <p>Roda do mouse <b>Velocidade da carretilha</b></p>
+        <p>WASD / Shift <b>Caminhar / correr</b></p>
+        <p>Arrastar com o botão do meio <b>Girar câmera</b></p>
+        <p>C / P <b>Câmera / pausa</b></p>
+        <p>E perto da pipa cortada <b>Capturar</b></p>
+      </section>
+      <div class="fieldfoot">
+        <button id="pause" aria-label="Pausar voo">Ⅱ</button
+        ><span id="status">Em voo</span><time>00:00</time>
+        <button id="recover" hidden>Pegar · E</button>
+        <button id="rematch" hidden>Nova disputa</button>
+      </div>
+    </main>
+    <footer>
+      <div><small>ALTITUDE</small><strong id="alt">—</strong><em>m</em></div>
+      <div><small>LINHA</small><strong id="len">—</strong><em>m</em></div>
+      <div><small>TRAÇÃO</small><strong id="newtons">—</strong><em>N</em></div>
+      <div><small>VENTO</small><strong id="air">—</strong><em>m/s</em></div>
+      <div class="reel">
+        <small>CARRETILHA</small><strong id="reel">3</strong><em>m/s</em>
+      </div>
+    </footer>
+    <dialog id="roomDialog" aria-labelledby="roomTitle">
+      <div class="shopHead"><h2 id="roomTitle">Sala de dois jogadores</h2><button id="roomClose" aria-label="Fechar sala de convite">✕</button></div>
+      <p id="roomKit"></p><p id="roomInfo" role="status"></p>
+      <label id="inviteBox" hidden>Link do convite<input id="inviteUrl" readonly></label>
+      <button id="roomJoin">Criar sala</button><button id="roomCopy" hidden>Copiar link</button>
+      <button id="roomExit" hidden>Encerrar sala</button>
+    </dialog>
+    <dialog id="workshop" aria-labelledby="shopTitle">
+      <div class="shopHead"><h2 id="shopTitle">Oficina de pipas</h2><button id="shopClose" aria-label="Fechar oficina">✕</button></div>
+      <div class="shopLayout">
+        <div class="paper"><canvas id="designPreview" width="360" height="360" aria-label="Prévia da pipa montada"></canvas><strong id="designTitle"></strong></div>
+        <form id="assembly">
+          <label>Inventário<select id="stored"></select></label>
+          <label>Nome da pipa<input id="kiteName" required maxlength="48" placeholder="Nome da montagem"></label>
+          <div class="parts"><label>Modelo<select id="model"></select></label><label>Estampa<select id="pattern"></select></label>
+          <label>Rabiola<select id="tail"></select></label><label>Carretilha<select id="spool"></select></label></div>
+          <p id="specs"></p>
+          <div class="shopActions"><button type="submit">Salvar e equipar</button><button type="submit" id="tryDuel">Salvar e disputar</button></div>
+          <output id="shopMessage" role="status"></output>
+        </form>
+      </div>
+    </dialog>
+  </body>
+</html>
